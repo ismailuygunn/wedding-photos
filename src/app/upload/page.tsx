@@ -7,7 +7,7 @@ const CATEGORIES = [
   { id: "aile", label: "Aile", emoji: "👨‍👩‍👧‍👦" },
   { id: "dans", label: "Dans", emoji: "💃" },
   { id: "dis-cekim", label: "Dış Çekim", emoji: "🌳" },
-  { id: "salon", label: "Düğün Salonu", emoji: "🏰" },
+  { id: "dugun-salonu", label: "Düğün Salonu", emoji: "🏰" },
   { id: "dostlar", label: "Dostlar", emoji: "🥂" },
 ] as const;
 
@@ -87,7 +87,7 @@ export default function UploadPage() {
 
       for (const filePreview of files) {
         const formData = new FormData();
-        formData.append("file", filePreview.file);
+        formData.append("files", filePreview.file);
         formData.append("category", category);
         if (name.trim()) {
           formData.append("uploaderName", name.trim());

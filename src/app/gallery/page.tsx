@@ -8,7 +8,7 @@ const CATEGORIES = [
   { id: "aile", label: "Aile", emoji: "👨‍👩‍👧‍👦" },
   { id: "dans", label: "Dans", emoji: "💃" },
   { id: "dis-cekim", label: "Dış Çekim", emoji: "🌳" },
-  { id: "salon", label: "Düğün Salonu", emoji: "🏰" },
+  { id: "dugun-salonu", label: "Düğün Salonu", emoji: "🏰" },
   { id: "dostlar", label: "Dostlar", emoji: "🥂" },
 ] as const;
 
