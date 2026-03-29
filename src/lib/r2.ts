@@ -2,6 +2,7 @@ import {
   S3Client,
   PutObjectCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
 } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({
@@ -30,6 +31,26 @@ export async function uploadToR2(
     })
   );
   return `${PUBLIC_URL}/${key}`;
+}
+
+export async function getFromR2(key: string): Promise<Buffer | null> {
+  try {
+    const response = await s3.send(
+      new GetObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+      })
+    );
+    if (!response.Body) return null;
+    const chunks: Uint8Array[] = [];
+    const stream = response.Body as AsyncIterable<Uint8Array>;
+    for await (const chunk of stream) {
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteFromR2(key: string): Promise<void> {

@@ -37,8 +37,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     const total = totalResult[0]?.total ?? 0;
 
+    const photosWithProxyUrls = photoRows.map((p) => ({
+      ...p,
+      r2Url: `/api/image?key=${encodeURIComponent(p.r2Key)}`,
+      thumbnailUrl: `/api/image?key=${encodeURIComponent(p.thumbnailKey ?? p.r2Key)}`,
+    }));
+
     return NextResponse.json({
-      photos: photoRows,
+      photos: photosWithProxyUrls,
       pagination: {
         total,
         page,

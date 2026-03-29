@@ -67,10 +67,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         const r2Key = `compressed/${categoryId}/${fileId}.jpg`;
         const thumbnailKey = `thumbnails/${categoryId}/${fileId}.jpg`;
 
-        const [r2Url, thumbUrl] = await Promise.all([
+        await Promise.all([
           uploadToR2(r2Key, compressed),
           uploadToR2(thumbnailKey, thumbnail),
         ]);
+
+        const r2Url = `/api/image?key=${encodeURIComponent(r2Key)}`;
+        const thumbUrl = `/api/image?key=${encodeURIComponent(thumbnailKey)}`;
 
         const now = new Date().toISOString();
 
