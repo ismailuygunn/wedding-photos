@@ -19,6 +19,8 @@ interface Photo {
   category: string;
   uploaderName: string | null;
   createdAt: string;
+  width: number | null;
+  height: number | null;
 }
 
 interface PhotosResponse {
@@ -217,6 +219,9 @@ export default function GalleryPage() {
                     alt={`Düğün fotoğrafı - ${getCategoryDisplay(photo.category).label}`}
                     className="w-full h-auto object-cover"
                     loading="lazy"
+                    decoding="async"
+                    width={photo.width ?? 400}
+                    height={photo.height ?? 400}
                   />
                 </button>
               ))}

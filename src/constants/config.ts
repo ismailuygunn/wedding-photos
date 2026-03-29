@@ -35,4 +35,6 @@ export const COMPRESSION = {
   maxDimension: 2400,
   quality: 85,
   thumbnailSize: 400,
+  thumbnailQuality: 65,
+  concurrentUploads: 3,
 } as const;

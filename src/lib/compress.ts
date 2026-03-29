@@ -13,43 +13,46 @@ interface CompressResult {
 export async function compressPhoto(buffer: Buffer): Promise<CompressResult> {
   const originalSize = buffer.length;
 
-  // Get metadata
-  const metadata = await sharp(buffer).metadata();
+  // Single sharp instance for metadata + rotation
+  // rotate() fixes EXIF orientation, metadata is stripped by default (no withMetadata)
+  const input = sharp(buffer).rotate();
 
-  // Compress main image
-  const compressed = await sharp(buffer)
-    .rotate() // Fix EXIF rotation
-    .resize(COMPRESSION.maxDimension, COMPRESSION.maxDimension, {
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({
-      quality: COMPRESSION.quality,
-      mozjpeg: true,
-    })
-    .toBuffer();
+  // Compress main image + generate thumbnail in parallel
+  const [compressed, thumbnail] = await Promise.all([
+    input
+      .clone()
+      .resize(COMPRESSION.maxDimension, COMPRESSION.maxDimension, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({
+        quality: COMPRESSION.quality,
+        mozjpeg: true,
+        progressive: true,
+        chromaSubsampling: "4:2:0",
+      })
+      .toBuffer({ resolveWithObject: true }),
 
-  // Generate thumbnail
-  const thumbnail = await sharp(buffer)
-    .rotate()
-    .resize(COMPRESSION.thumbnailSize, COMPRESSION.thumbnailSize, {
-      fit: "cover",
-    })
-    .jpeg({
-      quality: 70,
-      mozjpeg: true,
-    })
-    .toBuffer();
-
-  // Get compressed dimensions
-  const compressedMeta = await sharp(compressed).metadata();
+    input
+      .clone()
+      .resize(COMPRESSION.thumbnailSize, COMPRESSION.thumbnailSize, {
+        fit: "cover",
+      })
+      .jpeg({
+        quality: COMPRESSION.thumbnailQuality,
+        mozjpeg: true,
+        progressive: true,
+        chromaSubsampling: "4:2:0",
+      })
+      .toBuffer(),
+  ]);
 
   return {
-    compressed,
+    compressed: compressed.data,
     thumbnail,
-    width: compressedMeta.width ?? metadata.width ?? 0,
-    height: compressedMeta.height ?? metadata.height ?? 0,
+    width: compressed.info.width,
+    height: compressed.info.height,
     originalSize,
-    compressedSize: compressed.length,
+    compressedSize: compressed.data.length,
   };
 }

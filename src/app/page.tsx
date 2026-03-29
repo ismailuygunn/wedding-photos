@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const CONFETTI_DOTS = Array.from({ length: 20 }, (_, i) => ({
+const CONFETTI_DOTS = Array.from({ length: 10 }, (_, i) => ({
   id: i,
   size: Math.random() * 12 + 6,
   left: Math.random() * 100,

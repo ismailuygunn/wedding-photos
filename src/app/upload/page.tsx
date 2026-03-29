@@ -82,34 +82,35 @@ export default function UploadPage() {
     setErrorMessage("");
 
     try {
-      const totalFiles = files.length;
-      let uploaded = 0;
-
+      // Send ALL files in a single request (backend processes in parallel)
+      const formData = new FormData();
       for (const filePreview of files) {
-        const formData = new FormData();
         formData.append("files", filePreview.file);
-        formData.append("category", category);
-        if (name.trim()) {
-          formData.append("uploaderName", name.trim());
-        }
-
-        const response = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          throw new Error(
-            data?.error ?? `Yükleme hatası (${response.status})`
-          );
-        }
-
-        uploaded++;
-        setProgress(Math.round((uploaded / totalFiles) * 100));
+      }
+      formData.append("category", category);
+      if (name.trim()) {
+        formData.append("uploaderName", name.trim());
       }
 
-      setUploadedCount(uploaded);
+      setProgress(20); // Show immediate progress
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      setProgress(80);
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          data?.error ?? `Yükleme hatası (${response.status})`
+        );
+      }
+
+      const result = await response.json();
+      setProgress(100);
+      setUploadedCount(result.success ?? files.length);
       setStatus("success");
       setFiles([]);
       setCategory(null);
